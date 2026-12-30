@@ -1,9 +1,9 @@
-Hi, I'm building **Focus Relay** — an agent task & context relay for Windows and the web, powered by the A2A protocol.
+Hi, I'm building **Agent Inbox** — an Android app that collects notifications from your AI agent apps in one place and surfaces the ones waiting for your approval.
 
 ### What I'm Building
-- **[Focus Relay](https://agentcrew.kr/focusrelay/)** — Task overview, context handoff, and Windows desktop integration for AI coding agents (`C# / .NET / WinUI`, `TypeScript`, `Python`, `Docker`)
+- **[Agent Inbox](https://kr-agentcrew-inbox.kr.uptodown.com/android)** — See approval requests from multiple AI agent apps at a glance, choose which apps to watch with search and switches, and tap a notification to open the right app. English and Korean UI, dark mode included.
 
-<img src="assets/focus-relay-demo.gif" width="720" alt="Focus Relay demo — connect any MCP agent, relay the task, sync the same list in the web app" />
+<img src="assets/agent-inbox-en.svg" width="320" alt="Agent Inbox (English) — choose which agent apps to watch" />
 
 - **[Vibe Galaxy](https://agentcrew.kr/galaxy/en/)** ([repo](https://github.com/sangeun-jo/vibe-galaxy-site)) — Interactive market map of 4,000+ Show HN launches
 
