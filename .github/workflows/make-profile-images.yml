@@ -1,0 +1,53 @@
+name: make-profile-images
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build profile images
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import io, urllib.request
+          from PIL import Image
+          urls = [
+              "https://img.utdstc.com/screen/21b/deb/21bdeb856d1c754361c3670ab4b180b72a7f00b2bd786cb4ef346f8142a378af:800",
+              "https://img.utdstc.com/screen/32e/97a/32e97a71151b174bfc9955f870b1147e09f41438081e916fb51ddb3d560a27b0:800",
+              "https://img.utdstc.com/screen/e85/109/e851099ad7865ccaf28b4aa9005241e6067dbc2e1de2db42ebf3c0ab879bc2b0:800",
+              "https://img.utdstc.com/screen/f83/0e2/f830e2f50245e6ad3105583cf878d6d6d66a0433adb7e026cc9cd46cf051f32f:800",
+          ]
+          imgs = []
+          for u in urls:
+              req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+              data = urllib.request.urlopen(req).read()
+              im = Image.open(io.BytesIO(data)).convert("RGB")
+              top = int(im.height * 0.032)
+              im = im.crop((0, top, im.width, im.height))
+              h = 760
+              w = round(im.width * h / im.height)
+              imgs.append(im.resize((w, h), Image.LANCZOS))
+              print(u, im.size)
+          gap = 14
+          width = sum(i.width for i in imgs) + gap * (len(imgs) - 1)
+          canvas = Image.new("RGBA", (width, 760), (0, 0, 0, 0))
+          x = 0
+          for im in imgs:
+              canvas.paste(im, (x, 0))
+              x += im.width + gap
+          canvas.save("assets/agent-inbox-row.png", optimize=True)
+          req = urllib.request.Request("https://raw.githubusercontent.com/sangeun-jo/vibe-galaxy-site/main/og-en.png", headers={"User-Agent": "Mozilla/5.0"})
+          open("assets/vibe-galaxy-og-en.png", "wb").write(urllib.request.urlopen(req).read())
+          print("done", canvas.size)
+          PY
+      - name: Commit images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/agent-inbox-row.png assets/vibe-galaxy-og-en.png
+          if ! git diff --cached --quiet; then
+            git commit -m "assets: Agent Inbox 4장 합본(상태바 제거)과 Vibe Galaxy OG 이미지 추가"
+            git push
+          fi
